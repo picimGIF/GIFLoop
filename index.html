@@ -108,12 +108,28 @@ textarea{width:100%;height:74px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,mono
 @media(max-width:799px){#cands{display:grid;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));padding:0}.cand{flex:initial}.cand.x{display:none}#cands.all .cand.x{display:flex}#cmore{display:block}}
 @media(max-width:390px){#cands{grid-template-columns:1fr 1fr;gap:4px}.cand{padding-left:28px}.cand b{font-size:11px}.cand span{font-size:10px}.seam-head .cap{font-size:11px}.seam-head #cd{width:min(48vw,190px);max-height:145px}}
 @media(max-width:799px){.grid.portrait .seam-head #cd{width:min(48vw,210px);height:auto;max-height:160px}}
-.gif-controls{align-items:end;gap:8px;padding-top:10px;border-top:1px solid var(--ln)}
-.gif-controls input[type=number]{width:88px}
-.gif-controls input:disabled{opacity:.58;cursor:not-allowed}
-.gif-controls select{width:auto;min-width:92px}
-.gif-controls #exp{min-height:38px}
-@media(max-width:650px){.gif-controls label{flex:1 1 28%;min-width:86px}.gif-controls #exp,.gif-controls #dlb{flex:1 1 42%}}
+.gif-setup{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,.8fr);gap:12px;align-items:stretch}
+.gif-panel{min-width:0;border:1px solid var(--ln);border-radius:9px;background:var(--bg);padding:12px}
+.gif-panel h3{font-size:13px;margin:0 0 10px;font-weight:700}
+.gif-panel .cap{margin:0 0 9px}
+.gif-param-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
+.gif-size-fields{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;min-width:0}
+.num-preset{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:0;width:100%;min-width:0}
+.num-preset input[type=number]{width:100%;min-width:0;border-radius:6px 0 0 6px;border-right:0}
+.num-preset select{width:42px!important;min-width:0;padding:6px 2px;border-radius:0 6px 6px 0;border-left:1px solid var(--ln);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235d6672' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:12px 8px}
+select:not(.presets){appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235d6672' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px 8px}
+.gif-size-fields .f,.gif-control .f{min-width:0;width:100%}
+.gif-size-fields input[type=number],.gif-control input[type=number]{width:100%;min-width:0}
+.gif-size-fields .lock{grid-column:1/-1}
+.gif-control{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.gif-control select{width:100%;min-width:0}
+.gif-budget input[type=number]{width:130px}
+.gif-panel .lock{display:flex;align-items:center;gap:4px;padding:0;color:var(--mu);font-size:11px;white-space:nowrap}
+.gif-panel .lock input{margin:0;accent-color:var(--ac)}
+.gif-actions{gap:8px}
+.gif-actions #exp{min-height:38px}
+@media(max-width:700px){.gif-setup{grid-template-columns:1fr}.gif-param-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gif-size-fields{grid-column:1/-1}}
+@media(max-width:390px){.gif-param-grid{grid-template-columns:1fr}.gif-size-fields{grid-column:1}.gif-control{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -131,7 +147,7 @@ textarea{width:100%;height:74px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,mono
 <div class="row" style="margin-top:0">
 <label class="f">Анализ с, с<input type="number" id="from" min="0" step="0.5" value="0"></label>
 <label class="f">до, с<input type="number" id="to" min="1" step="0.5" value="30"></label>
-<label class="f">Кадров в секунду<input id="fps" type="number" min="1" max="60" step="1" value="10" inputmode="numeric" aria-label="Кадров в секунду, от 1 до 60"></label>
+<label class="f">Кадров в секунду<div class="num-preset"><input id="fps" type="number" min="1" max="60" step="1" value="10" inputmode="numeric" aria-label="Кадров в секунду, от 1 до 60"><select class="presets" data-target="fps" aria-label="Стандартные значения FPS"><option value=""></option><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></div></label>
 <label class="f">Мин. цикл, с<input type="number" id="minL" min="0.2" step="0.1" value="1"></label>
 <label class="f">Макс. цикл, с<input type="number" id="maxL" min="0.5" step="0.5" value="8"></label>
 <button class="pri" id="go">Найти циклы</button>
@@ -198,15 +214,24 @@ textarea{width:100%;height:74px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,mono
 </div>
 <div class="note" style="margin:6px 0 10px">Для маленького размера: упорядоченный дизеринг, допуск цвета 8–15 и 128 цветов. Дизеринг Флойда–Стейнберга красивее на градиентах, но шумит от кадра к кадру и раздувает файл. Резкость возвращает чёткость после уменьшения кадра.</div>
 <div class="note" style="margin:0 0 10px">Как работает авто-анализ: для каждого кадра оценивается белёсая пелена и яркость. Чистые кадры почти не меняются, а у «молочных» пелена снимается. Параметры плавно сглаживаются по времени, поэтому мерцания нет. Сочность усиливает только бледные цвета и почти не трогает кожу. Если картинка стала слишком жёсткой, уменьши «Убрать дымку» и «Чёткость».</div>
-<div class="row gif-controls" id="gif-controls">
-<label class="f">Определять размер по<select id="xaxis"><option value="w" selected>Ширине</option><option value="h">Высоте</option></select></label>
-<label class="f">Ширина, px<input id="xw" type="number" min="1" step="1" value="480" inputmode="numeric"></label>
-<label class="f">Высота, px<input id="xh" type="number" min="1" step="1" value="270" inputmode="numeric"></label>
-<label class="f">Кадров в секунду<input id="xf" type="number" min="1" max="60" step="1" value="15" inputmode="numeric"></label>
-<label class="f">Цветов<select id="xc"><option value="255">256</option><option value="127">128</option><option value="63">64</option><option value="31">32</option></select></label>
-<label class="f">Дизеринг<select id="xd"><option value="fs" selected>Флойд–Стейнберг</option><option value="bayer">Упорядоченный</option><option value="none">Нет</option></select></label>
-<button class="pri" id="exp">Собрать GIF</button><button id="dlb" hidden>Скачать GIF</button>
+<div class="gif-setup" id="gif-controls">
+<section class="gif-panel">
+<h3>Параметры GIF</h3>
+<div class="gif-param-grid">
+<div class="gif-size-fields"><label class="f">Ширина, px<div class="num-preset"><input id="xw" type="number" min="1" step="1" value="480" inputmode="numeric"><select class="presets" data-target="xw" aria-label="Стандартная ширина"><option value=""></option><option>160</option><option>240</option><option>320</option><option>480</option><option>640</option><option>800</option><option>1024</option><option>1280</option><option>1920</option><option>2560</option><option>3840</option></select></div></label><label class="f">Высота, px<div class="num-preset"><input id="xh" type="number" min="1" step="1" value="270" inputmode="numeric"><select class="presets" data-target="xh" aria-label="Стандартная высота"><option value=""></option><option>120</option><option>180</option><option>240</option><option>360</option><option>480</option><option>600</option><option>720</option><option>1080</option><option>1440</option><option>2160</option></select></div></label><label class="lock" id="lockSizeWrap" hidden><input id="lockSize" type="checkbox">Не менять размер</label></div>
+<div class="gif-control"><label class="f">Кадров в секунду<div class="num-preset"><input id="xf" type="number" min="1" max="60" step="1" value="15" inputmode="numeric"><select class="presets" data-target="xf" aria-label="Стандартные значения FPS"><option value=""></option><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option><option>100</option></select></div></label><label class="lock" id="lockFpsWrap" hidden><input id="lockFps" type="checkbox">Не менять</label></div>
+<div class="gif-control"><label class="f">Цветов<div class="num-preset"><input id="xc" type="number" min="2" max="256" step="1" value="256" inputmode="numeric"><select class="presets" data-target="xc" aria-label="Стандартные значения палитры"><option value=""></option><option>16</option><option>32</option><option>64</option><option>128</option><option>192</option><option>256</option></select></div></label><label class="lock" id="lockColorsWrap" hidden><input id="lockColors" type="checkbox">Не менять</label></div>
+<div class="gif-control"><label class="f">Дизеринг<select id="xd"><option value="fs">Флойд–Стейнберг</option><option value="auto" selected>Авто</option><option value="bayer">Упорядоченный</option><option value="none">Нет</option></select></label></div>
 </div>
+</section>
+<section class="gif-panel gif-budget">
+<h3>Ограничение размера</h3>
+<p class="cap">Задай максимальный размер файла. Оптимизатор подберёт незакреплённые параметры.</p>
+<label class="f">Макс. размер, МБ<div class="num-preset"><input id="xmb" type="number" min="0" step="0.5" value="0" inputmode="decimal" title="0 — без ограничения"><select class="presets" data-target="xmb" aria-label="Стандартные размеры файла"><option value=""></option><option>0</option><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option></select></div></label>
+<div class="cap">0 — без ограничения</div>
+</section>
+</div>
+<div class="row gif-actions" style="margin-top:10px"><button class="pri" id="exp">Собрать GIF</button><button id="dlb" hidden>Скачать GIF</button></div>
 <progress id="xp" value="0" max="1" hidden></progress>
 <div class="st" id="xs"></div>
 <img id="out" alt="Готовый GIF" hidden>
@@ -289,9 +314,7 @@ function configureGifControls(){
   $('#fps').max=60;$('#fps').value=Math.min(60,sourceFps);
   const gifFps=Math.min(100,sourceFps);
   $('#xf').max=gifFps;$('#xf').value=gifFps;
-  const axis=$('#xaxis').value;
-  if(axis==='h')$('#xh').value=vh;else $('#xw').value=vw;
-  syncGifSize(axis);updateGifAxis();
+  $('#xw').value=vw;syncGifSize('w');updatePresetLimits();
 }
 
 /* загрузка */
@@ -678,6 +701,17 @@ function grab(vid,w,h){
 const getP=()=>{const P={al:$('#al').checked};for(const t of TOOLS)P[t[0]]=tv(t[0]);return P;};
 function addLum(lh,d){for(let p=0;p<d.length;p+=16)lh[(d[p]*77+d[p+1]*150+d[p+2]*29)>>8]++;}
 function addHist(hist,d){for(let p=0;p<d.length;p+=4)hist[(d[p]>>3)<<10|(d[p+1]>>3)<<5|(d[p+2]>>3)]++;}
+function autoDither(fr){
+  if(fr.length<2)return'fs';
+  const pairs=Math.min(8,fr.length-1),pixels=fr[0].length/4,step=Math.max(1,Math.floor(pixels/512));let sum=0,count=0;
+  for(let q=0;q<pairs;q++){
+    const i=Math.min(fr.length-2,Math.round(q*(fr.length-2)/Math.max(1,pairs-1))),a=fr[i],b=fr[i+1];
+    for(let p=0;p<pixels;p+=step){const j=p*4,la=(a[j]*77+a[j+1]*150+a[j+2]*29)>>8,lb=(b[j]*77+b[j+1]*150+b[j+2]*29)>>8;sum+=Math.abs(la-lb);count++;}
+  }
+  // Favor error diffusion for mostly steady imagery; use a phase-stable Bayer
+  // matrix for highly changing clips where diffusion can flicker and bloat.
+  return count&&sum/count>10?'bayer':'fs';
+}
 /* улучшение: дымка (dark channel prior), локальный контраст, бережная сочность, анализ кадров */
 const WLUT=new Float32Array(256).map((_,i)=>Math.exp(-i*i/800)+1e-3);
 const skinW=(r,g,b)=>{const cb=128-.1687*r-.3313*g+.5*b,cr=128+.5*r-.4187*g-.0813*b,dx=(cb-103)/24,dy=(cr-152)/20,q=dx*dx+dy*dy;return q>=1?0:1-q;};
@@ -866,7 +900,7 @@ async function preview(){
     const P=getP();
     const d1=enhance(new Uint8ClampedArray(d0),w,h,P,analyze(d0,w,h,P));
     const K=+$('#xc').value,hist=new Uint32Array(32768);addHist(hist,d1);
-    const pal=makePalette(hist,K),idx=quant(d1,w,h,pal,makeLut(pal),$('#xd').value,K),o=new Uint8ClampedArray(w*h*4);
+    const pal=makePalette(hist,K),dm=$('#xd').value==='auto'?'fs':$('#xd').value,idx=quant(d1,w,h,pal,makeLut(pal),dm,K),o=new Uint8ClampedArray(w*h*4);
     for(let i=0;i<w*h;i++){const c=pal[idx[i]];o[i*4]=c[0];o[i*4+1]=c[1];o[i*4+2]=c[2];o[i*4+3]=255;}
     pv={d:[d0,d1,o],w,h};drawPv();
   }while(ppend);}catch(err){}
@@ -885,19 +919,15 @@ document.querySelectorAll('.step button').forEach(b=>{
   b.onpointerup=b.onpointerleave=b.onpointercancel=stop;
   b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bump();}};
 });
-function updateGifAxis(){
-  const axis=$('#xaxis').value;
-  $('#xw').disabled=axis==='h';$('#xh').disabled=axis==='w';
-  $('#xw').setAttribute('aria-label',axis==='w'?'Ширина GIF, задаётся вручную':'Ширина GIF, рассчитывается автоматически');
-  $('#xh').setAttribute('aria-label',axis==='h'?'Высота GIF, задаётся вручную':'Высота GIF, рассчитывается автоматически');
-  syncGifSize(axis);schedulePreview();
-}
-$('#xaxis').onchange=updateGifAxis;
-$('#xw').oninput=()=>{if($('#xaxis').value==='w'&&$('#xw').value!==''){syncGifSize('w');schedulePreview();}};
-$('#xh').oninput=()=>{if($('#xaxis').value==='h'&&$('#xh').value!==''){syncGifSize('h');schedulePreview();}};
-$('#xw').onblur=()=>{if($('#xaxis').value==='w'){syncGifSize('w');schedulePreview();}};
-$('#xh').onblur=()=>{if($('#xaxis').value==='h'){syncGifSize('h');schedulePreview();}};
-updateGifAxis();
+function syncGifLockVisibility(){const show=(+$('#xmb').value||0)>0;for(const id of['lockSizeWrap','lockFpsWrap','lockColorsWrap'])$('#'+id).hidden=!show;}
+$('#xmb').oninput=syncGifLockVisibility;$('#xmb').onchange=syncGifLockVisibility;syncGifLockVisibility();
+function updatePresetLimits(){for(const s of document.querySelectorAll('.presets')){const target=$('#'+s.dataset.target),max=+target.max||Infinity,min=+target.min||-Infinity;for(const o of s.options)if(o.value!=='')o.disabled=+o.value>max||+o.value<min;}}
+for(const s of document.querySelectorAll('.presets'))s.onchange=()=>{if(s.value==='')return;const target=$('#'+s.dataset.target);target.value=s.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));s.value='';};
+updatePresetLimits();
+$('#xw').oninput=()=>{if($('#xw').value!==''){syncGifSize('w');schedulePreview();}};
+$('#xh').oninput=()=>{if($('#xh').value!==''){syncGifSize('h');schedulePreview();}};
+$('#xw').onblur=()=>{syncGifSize('w');schedulePreview();};
+$('#xh').onblur=()=>{syncGifSize('h');schedulePreview();};
 $('#xf').onchange=()=>{const m=+$('#xf').max||60;$('#xf').value=Math.max(1,Math.min(m,Math.round(+$('#xf').value||15)));schedulePreview();};
 for(const id of['xc','xd','al'])$('#'+id).onchange=schedulePreview;
 $('#pvt').oninput=schedulePreview;
@@ -975,14 +1005,15 @@ $('#vdl').onclick=()=>{
 $('#exp').onclick=async()=>{
   const b=$('#exp'),st=$('#xs'),pg=$('#xp');
   while(pbusy)await yld();
-  const s=sel.s,e=sel.e,maxFps=+$('#xf').max||60,fps=Math.max(1,Math.min(maxFps,Math.round(+$('#xf').value||15))),cnt=Math.max(2,Math.round((e-s)*fps)),K=+$('#xc').value,mode=$('#xd').value,P=getP();
+  const s=sel.s,e=sel.e,maxFps=+$('#xf').max||60,fps=Math.max(1,Math.min(maxFps,Math.round(+$('#xf').value||15))),cnt=Math.max(2,Math.round((e-s)*fps)),K=Math.max(1,Math.min(255,Math.round(+$('#xc').value||256)-1)),dither=$('#xd').value,P=getP();
+  let mode=dither;
   $('#xf').value=fps;syncGifSize('w');
   await ready(v2);v.pause();
   const vw=v2.videoWidth,vh=v2.videoHeight,w=Math.min(+$('#xw').value||480,vw),h=Math.min(+$('#xh').value||Math.round(w*vh/vw),vh);
   if(cnt*w*h*4>7e8){st.textContent='Слишком много кадров для памяти браузера: уменьши ширину или частоту кадров.';return;}
   heavy=true;b.disabled=true;pg.hidden=false;$('#dlb').hidden=true;
   try{
-    const fr=[],endFrameIdx=Math.round(e/fd);
+    let fr=[];const endFrameIdx=Math.round(e/fd);
     for(let i=0;i<cnt;i++){
       const target=s+i*(e-s)/cnt;
       let sample=ft(target);
@@ -995,47 +1026,102 @@ $('#exp').onclick=async()=>{
       pg.value=i/cnt*.3;st.textContent='Читаю кадр '+(i+1)+' из '+cnt;
     }
     st.textContent='Анализирую кадры…';await yld();
-    const An=smoothA(fr.map(f=>analyze(f,w,h,P)),Math.max(1,Math.round(fps*.5))),hist=new Uint32Array(32768);
+    const An=smoothA(fr.map(f=>analyze(f,w,h,P)),Math.max(1,Math.round(fps*.5)));
     for(let i=0;i<cnt;i++){
-      fr[i]=enhance(fr[i],w,h,P,An[i]);addHist(hist,fr[i]);
+      fr[i]=enhance(fr[i],w,h,P,An[i]);
       pg.value=.3+.2*i/cnt;st.textContent='Улучшаю кадр '+(i+1)+' из '+cnt;if(i%3===0)await yld();
     }
-    st.textContent='Строю палитру…';await yld();
-    const pal=makePalette(hist,K),lut=makeLut(pal);
-    const nb=Math.max(2,Math.ceil(Math.log2(K+1))),tsz=1<<nb,T=K;
-    while(pal.length<tsz)pal.push([0,0,0]);
-    const u16=q=>[q&255,q>>8],parts=[];
-    parts.push(new Uint8Array([71,73,70,56,57,97,...u16(w),...u16(h),0xF0|(nb-1),0,0]));
-    const gct=new Uint8Array(tsz*3);pal.forEach((c,i)=>gct.set(c,i*3));parts.push(gct);
-    parts.push(new Uint8Array([0x21,0xFF,11,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0]));
-    const totalCs=Math.max(cnt,Math.round((e-s)*100)),tol2=P.tol*P.tol,shown=new Uint8Array(w*h);
-    // GIF delays are hundredths of a second. Distribute rounding error across
-    // frames so the complete loop duration stays close to the selected range.
-    for(let i=0;i<cnt;i++){
-      const idx=quant(fr[i],w,h,pal,lut,mode,K);fr[i]=null;
-      let x0=w,y0=h,x1=-1,y1=-1;
-      if(i===0){shown.set(idx);x0=0;y0=0;x1=w-1;y1=h-1;}
-      else for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-        const p=y*w+x,a=idx[p],c=shown[p];
-        if(a!==c){const A=pal[a],C=pal[c];
-          if((A[0]-C[0])**2+(A[1]-C[1])**2+(A[2]-C[2])**2>tol2){shown[p]=a;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;continue;}}
-        idx[p]=T;
+    if(dither==='auto'){mode=autoDither(fr);st.textContent='Авто-дизеринг: '+(mode==='fs'?'Флойд–Стейнберг':'упорядоченный');await yld();}
+    const encodeGif=async(frames,ew,eh,colors,efps)=>{
+      const frameCount=frames.length,hist2=new Uint32Array(32768);
+      for(const frame of frames)addHist(hist2,frame);
+      st.textContent='Строю палитру ('+(colors+1)+' цветов)…';await yld();
+      const pal=makePalette(hist2,colors),lut=makeLut(pal),nb=Math.max(2,Math.ceil(Math.log2(colors+1))),tsz=1<<nb,T=colors;
+      while(pal.length<tsz)pal.push([0,0,0]);
+      const u16=q=>[q&255,q>>8],parts=[];
+      parts.push(new Uint8Array([71,73,70,56,57,97,...u16(ew),...u16(eh),0xF0|(nb-1),0,0]));
+      const gct=new Uint8Array(tsz*3);pal.forEach((c,i)=>gct.set(c,i*3));parts.push(gct);
+      parts.push(new Uint8Array([0x21,0xFF,11,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0]));
+      const totalCs=Math.max(frameCount,Math.round((e-s)*100)),tol2=P.tol*P.tol,shown=new Uint8Array(ew*eh);
+      const delays=Array.from({length:frameCount},(_,i)=>Math.max(1,Math.round((i+1)*totalCs/frameCount)-Math.round(i*totalCs/frameCount)));
+      const sameIdx=(a,b)=>{if(!a||!b||a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;};
+      const firstIdx=quant(frames[0],ew,eh,pal,lut,mode,colors),lastIdx=frameCount>1?quant(frames[frameCount-1],ew,eh,pal,lut,mode,colors):null;
+      let frameLimit=frameCount;if(frameCount>1&&sameIdx(firstIdx,lastIdx)){frameLimit--;delays[0]+=delays[frameCount-1];}
+      const emitFrame=(idx,delay,frameNo)=>{
+        let x0=ew,y0=eh,x1=-1,y1=-1;
+        if(frameNo===0){shown.set(idx);x0=0;y0=0;x1=ew-1;y1=eh-1;}
+        else for(let y=0;y<eh;y++)for(let x=0;x<ew;x++){
+          const p=y*ew+x,a=idx[p],c=shown[p];
+          if(a!==c){const A=pal[a],C=pal[c];if((A[0]-C[0])**2+(A[1]-C[1])**2+(A[2]-C[2])**2>tol2){shown[p]=a;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;continue;}}
+          idx[p]=T;
+        }
+        let bw=x1-x0+1,bh=y1-y0+1,sub;
+        if(x1<0){x0=0;y0=0;bw=1;bh=1;sub=new Uint8Array([T]);}
+        else{sub=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)sub.set(idx.subarray((y0+y)*ew+x0,(y0+y)*ew+x0+bw),y*bw);}
+        parts.push(new Uint8Array([0x21,0xF9,4,frameNo?5:4,...u16(Math.min(65535,delay)),T,0]),new Uint8Array([0x2C,...u16(x0),...u16(y0),...u16(bw),...u16(bh),0,nb]));
+        const data=lzw(sub,nb);for(let o=0;o<data.length;o+=255){const ch=data.slice(o,o+255);parts.push(new Uint8Array([ch.length]),Uint8Array.from(ch));}parts.push(new Uint8Array([0]));
+      };
+      let pending=null,pendingDelay=0,written=0;
+      for(let i=0;i<frameLimit;i++){
+        const idx=i===0?firstIdx:(i===frameCount-1?lastIdx:quant(frames[i],ew,eh,pal,lut,mode,colors));
+        if(pending&&sameIdx(pending,idx))pendingDelay+=delays[i];
+        else{if(pending)emitFrame(pending,pendingDelay,written++);pending=idx;pendingDelay=delays[i];}
+        pg.value=.5+.5*(i+1)/frameLimit;st.textContent='Кодирую кадр '+(i+1)+' из '+frameLimit;if(i%4===0)await yld();
       }
-      let bw=x1-x0+1,bh=y1-y0+1,sub;
-      if(x1<0){x0=0;y0=0;bw=1;bh=1;sub=new Uint8Array([T]);}
-      else{sub=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)sub.set(idx.subarray((y0+y)*w+x0,(y0+y)*w+x0+bw),y*bw);}
-      const delay=Math.max(1,Math.round((i+1)*totalCs/cnt)-Math.round(i*totalCs/cnt));
-      parts.push(new Uint8Array([0x21,0xF9,4,i?5:4,...u16(delay),T,0]),new Uint8Array([0x2C,...u16(x0),...u16(y0),...u16(bw),...u16(bh),0,nb]));
-      const data=lzw(sub,nb);
-      for(let o=0;o<data.length;o+=255){const ch=data.slice(o,o+255);parts.push(new Uint8Array([ch.length]),Uint8Array.from(ch));}
-      parts.push(new Uint8Array([0]));
-      pg.value=.5+.5*i/cnt;st.textContent='Кодирую кадр '+(i+1)+' из '+cnt;if(i%4===0)await yld();
+      if(pending)emitFrame(pending,pendingDelay,written++);
+      parts.push(new Uint8Array([0x3B]));
+      return{blob:new Blob(parts,{type:'image/gif'}),frames:written,sourceFrames:frameCount,width:ew,height:eh,fps:efps,colors};
+    };
+    const targetMB=Math.max(0,+$('#xmb').value||0),base={width:w,height:h,fps,colors:K};
+    let current={frames:fr,width:w,height:h,fps,colors:K,result:null};
+    current.result=await encodeGif(current.frames,current.width,current.height,current.colors,current.fps);
+    const qscore=o=>.45*(o.width*o.height/(base.width*base.height))+.35*(o.fps/base.fps)+.20*((o.colors+1)/(base.colors+1));
+    const blocked=new Set();let attempts=0;
+    async function resizeFrames(src,sw,sh,dw,dh){
+      const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=sw;a.height=sh;b.width=dw;b.height=dh;
+      const ax=a.getContext('2d'),bx=b.getContext('2d');bx.imageSmoothingQuality='high';const out=[];
+      for(let i=0;i<src.length;i++){ax.putImageData(new ImageData(src[i],sw,sh),0,0);bx.clearRect(0,0,dw,dh);bx.drawImage(a,0,0,dw,dh);out.push(bx.getImageData(0,0,dw,dh).data);if(i%6===0){st.textContent='Пересчитываю размер кадра '+(i+1)+' из '+src.length;await yld();}}
+      return out;
     }
-    parts.push(new Uint8Array([0x3B]));
-    gifBlob=new Blob(parts,{type:'image/gif'});
+    while(targetMB&&current.result.blob.size>targetMB*1048576&&attempts<12){
+      const opts=[],q0=qscore(current);
+      if(!$('#lockSize').checked&&!blocked.has('size')){
+        const nw=Math.max(16,Math.round(current.width*.85)),nh=Math.max(16,Math.round(nw*vh/vw));
+        if(nw<current.width&&nh<current.height&&current.frames.length*(current.width*current.height+nw*nh)*4<=1.1e9){const c={type:'size',width:nw,height:nh,fps:current.fps,colors:current.colors};
+          const saving=1-(nw*nh)/(current.width*current.height);c.cost=(q0-qscore(c))/Math.max(.01,saving);opts.push(c);}
+      }
+      if(!$('#lockFps').checked&&!blocked.has('fps')&&current.fps>1){
+        const nf=Math.max(1,Math.floor(current.fps*.8)),nn=Math.max(2,Math.round((e-s)*nf));
+        if(nn<current.frames.length){const c={type:'fps',fps:nf,width:current.width,height:current.height,colors:current.colors,count:nn};
+          c.factor=nn/current.frames.length;c.cost=(q0-qscore(c))/Math.max(.01,1-c.factor);opts.push(c);}
+      }
+      if(!$('#lockColors').checked&&!blocked.has('colors')){
+        const nc=[255,127,63,31].find(x=>x<current.colors);
+        if(nc!==undefined){const c={type:'colors',width:current.width,height:current.height,fps:current.fps,colors:nc};
+          c.cost=(q0-qscore(c))/.12;opts.push(c);}
+      }
+      if(!opts.length)break;opts.sort((a,b)=>a.cost-b.cost);let accepted=false;
+      for(const opt of opts){
+        let frames=current.frames;
+        if(opt.type==='size')frames=await resizeFrames(current.frames,current.width,current.height,opt.width,opt.height);
+        else if(opt.type==='fps')frames=Array.from({length:opt.count},(_,i)=>current.frames[Math.min(current.frames.length-1,Math.round(i*(current.frames.length-1)/(opt.count-1)))]);
+        st.textContent='Подбираю параметры под лимит размера, попытка '+(++attempts)+'…';await yld();
+        const result=await encodeGif(frames,opt.width,opt.height,opt.colors,opt.fps);
+        if(result.blob.size<current.result.blob.size*.995){
+          current={frames,width:opt.width,height:opt.height,fps:opt.fps,colors:opt.colors,result};blocked.clear();accepted=true;
+          if(frames!==fr)fr=frames;
+          break;
+        }
+        blocked.add(opt.type);
+      }
+      if(!accepted)break;
+    }
+    const result=current.result,gifBlob=result.blob,written=result.frames;
+    $('#xw').value=current.width;$('#xh').value=current.height;$('#xf').value=current.fps;$('#xc').value=current.colors+1;
+
     const o=$('#out');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);
     o.dataset.u=URL.createObjectURL(gifBlob);o.src=o.dataset.u;o.hidden=false;$('#dlb').hidden=false;
-    st.textContent='Готово: '+w+'×'+h+', '+cnt+' кадров, '+(gifBlob.size/1048576).toFixed(2)+' МБ.';
+    st.textContent='Готово (GIF): '+current.width+'×'+current.height+', '+current.fps+' к/с, '+(current.colors+1)+' цветов, '+written+' кадров, '+(gifBlob.size/1048576).toFixed(2)+' МБ.'+(result.sourceFrames>written?' Объединено повторов: '+(result.sourceFrames-written)+'.':'')+(targetMB&&gifBlob.size>targetMB*1048576?' Не удалось уложиться в лимит: попробуй снять фиксации или вручную уменьшить параметры.':'');
   }catch(err){st.textContent='Ошибка при сборке: '+(err&&err.message||err);}
   heavy=false;pg.hidden=true;b.disabled=false;
 };
@@ -1070,7 +1156,7 @@ const EN={
 'Обрезать видео без потерь':'Trim video losslessly','Обрезать':'Trim','Скачать видео':'Download video','Начать с ключевого кадра':'Start at a keyframe',
 'Без перекодирования: качество и размер кадра не меняются, файл получается мгновенно. Работает с MP4 и MOV. Без галочки начало точное: перед ним в файле остаются лишние кадры до ближайшего ключевого, но список монтажа их скрывает (большинство плееров так и показывают, некоторые нет). С галочкой файл начинается ровно с ключевого кадра, чуть раньше выбранной точки. Звук и видео обрезаются вместе.':'No re-encoding: quality and frame size stay unchanged, and the file is produced instantly. Works with MP4 and MOV. Unchecked, the start is exact: the file keeps a few extra frames before it, back to the nearest keyframe, but the edit list hides them (most players respect this, some do not). Checked, the file starts exactly at a keyframe, slightly before the chosen point. Audio and video are trimmed together.',
 'Улучшить картинку и сохранить GIF':'Enhance the picture and save GIF',
-'Ширина, px':'Width, px','Высота, px':'Height, px','Определять размер по':'Fit by','Ширине':'Width','Высоте':'Height','Цветов':'Colors','Дизеринг':'Dithering','Упорядоченный':'Ordered','Флойд–Стейнберг':'Floyd–Steinberg','Нет':'None','Авто-анализ кадров':'Auto frame analysis','Рекомендуемые':'Recommended','Сбросить':'Reset',
+'Ширина, px':'Width, px','Высота, px':'Height, px','Параметры GIF':'GIF settings','Ограничение размера':'File size limit','Задай максимальный размер файла. Оптимизатор подберёт незакреплённые параметры.':'Set the maximum file size. The optimizer will tune unlocked settings.','0 — без ограничения':'0 — no limit','Макс. размер, МБ':'Max size, MB','Не менять размер':'Keep dimensions','Не менять':'Lock','При лимите размера автоматически подбираются незакреплённые параметры. Отметь «Не менять», чтобы сохранить значение точным.':'With a size limit, unlocked settings are optimized automatically. Check “Lock” to keep a value exact.','Цветов':'Colors','Дизеринг':'Dithering','Авто':'Auto','Флойд–Стейнберг':'Floyd–Steinberg','Авто-дизеринг: Флойд–Стейнберг':'Auto dithering: Floyd–Steinberg','Авто-дизеринг: упорядоченный':'Auto dithering: ordered','Упорядоченный':'Ordered','Нет':'None','Авто-анализ кадров':'Auto frame analysis','Рекомендуемые':'Recommended','Сбросить':'Reset',
 'Оригинал':'Original','После обработки':'After processing','Как будет в GIF':'As it will look in GIF',
 'Зажми картинку и держи, чтобы увидеть оригинал. Отпусти, чтобы вернуться к выбранному виду.':'Press and hold the image to see the original. Release to return to the selected view.',
 'Кадр для проверки':'Frame to inspect',
@@ -1097,6 +1183,12 @@ const EN={
 const ATTR={'Готовый GIF':'Finished GIF','График похожести':'Similarity graph'};
 const PAT=[
 [/^Показать ещё [(]([0-9]+)[)]$/,'Show more ($1)'],
+[/^Размер выше лимита; пробую ([0-9]+) цветов…$/,'Over the size limit; trying $1 colors…'],
+[/^Подбираю параметры под лимит размера, попытка ([0-9]+)…$/,'Tuning settings to the size limit, attempt $1…'],
+[/^Пересчитываю размер кадра ([0-9]+) из ([0-9]+)$/,'Resizing frame $1 of $2'],
+[/^Строю палитру [(]([0-9]+) цветов[)]…$/,'Building a $1-color palette…'],
+[/^Готово [(]GIF[)]: ([0-9]+)×([0-9]+), ([0-9]+) к\/с, ([0-9]+) цветов, ([0-9]+) кадров, ([.0-9]+) МБ[.](?: Объединено повторов: ([0-9]+)[.])?(?: Не удалось уложиться в лимит: попробуй снять фиксации или вручную уменьшить параметры[.])?$/,m=>'GIF ready: '+m[1]+'×'+m[2]+', '+m[3]+' fps, '+m[4]+' colors, '+m[5]+' frames, '+m[6]+' MB.'+(m[7]?' Merged '+m[7]+' duplicates.':'')+(m[0].includes('Не удалось')?' Could not meet the size limit; unlock settings or reduce parameters manually.':'')],
+
 [/^Уточняю циклы по кадрам исходника: ([0-9]+) из ([0-9]+)$/,'Refining loops against source frames: $1 of $2'],
 [/^Проанализировано ([.0-9]+) с [(]([0-9]+) кадров[)], лучшие точки уточнены до исходных кадров[.]$/,'Analyzed $1 s ($2 frames); best points refined to source-frame precision.'],
 [/^Читаю кадры: ([0-9]+) из ([0-9]+)$/,'Reading frames: $1 of $2'],
