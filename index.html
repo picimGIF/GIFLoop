@@ -953,7 +953,8 @@ function lzw(idx,mcs){
 }
 
 /* предпросмотр: оригинал / после обработки / как будет в GIF */
-function schedulePreview(){clearTimeout(ptimer);ptimer=setTimeout(preview,200);}
+let previewScrollY=null;
+function schedulePreview(){if(previewScrollY===null)previewScrollY=window.scrollY;clearTimeout(ptimer);ptimer=setTimeout(async()=>{const y=previewScrollY;await preview();requestAnimationFrame(()=>{if(y!==null&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);previewScrollY=null;});},200);}
 let pv=null,pmode=1,hold=false;
 function drawPv(){if(!pv)return;const c=$('#pc'),m=hold?0:pmode;c.width=pv.w;c.height=pv.h;c.getContext('2d').putImageData(new ImageData(pv.d[m],pv.w,pv.h),0,0);}
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{pmode=+b.dataset.m;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));drawPv();});
@@ -994,7 +995,7 @@ document.querySelectorAll('.step button').forEach(b=>{
 function syncGifLockVisibility(){const show=(+$('#xmb').value||0)>0;for(const id of['lockSizeWrap','lockFpsWrap','lockColorsWrap'])$('#'+id).hidden=!show;}
 $('#xmb').oninput=syncGifLockVisibility;$('#xmb').onchange=syncGifLockVisibility;syncGifLockVisibility();
 function updatePresetLimits(){for(const s of document.querySelectorAll('.presets')){const target=$('#'+s.dataset.target),max=+target.max||Infinity,min=+target.min||-Infinity;for(const o of s.options)if(o.value!=='')o.disabled=+o.value>max||+o.value<min;}}
-for(const s of document.querySelectorAll('.presets'))s.onchange=()=>{if(s.value==='')return;const target=$('#'+s.dataset.target);target.value=s.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));s.value='';};
+for(const s of document.querySelectorAll('.presets'))s.onchange=()=>{if(s.value==='')return;const target=$('#'+s.dataset.target),keepY=window.scrollY;target.value=s.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));s.value='';if(target.id==='xw'||target.id==='xh'){requestAnimationFrame(()=>window.scrollTo(0,keepY));setTimeout(()=>window.scrollTo(0,keepY),260);}};
 updatePresetLimits();
 $('#xw').oninput=()=>{if($('#xw').value!==''){syncGifSize('w');schedulePreview();}};
 $('#xh').oninput=()=>{if($('#xh').value!==''){syncGifSize('h');schedulePreview();}};
@@ -1219,7 +1220,7 @@ $('#exp').onclick=async()=>{
       }
       if(!accepted)break;
     }
-    const result=current.result,gifBlob=result.blob,written=result.frames;
+    const result=current.result;gifBlob=result.blob;const written=result.frames;
     $('#xw').value=current.width;$('#xh').value=current.height;$('#xf').value=current.fps;$('#xc').value=current.colors+1;
 
     const o=$('#out');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);
@@ -1241,7 +1242,7 @@ $('#cp').onclick=async()=>{
 };
 /* i18n: English (default) / Русский */
 const EN={
-'Убрать дымку':'Dehaze','Чёткость (локальный контраст)':'Clarity (local contrast)','Сочность (бережно к коже)':'Vibrance (skin-safe)','Анализирую кадры…':'Analyzing frames…','Смягчить стык цикла':'Soften loop seam','Включить короткое смешивание':'Enable short crossfade','Переход, кадров':'Transition, frames','Добавляет плавное смешивание последних кадров с первым в GIF и MP4. При быстром движении могут появиться полупрозрачные двойные контуры.':'Blends the final frames into the first in GIF and MP4. Fast motion may create translucent double images.','Стабилизация видео':'Video stabilization','Выключена':'Off','Оцениваю дрожание камеры…':'Estimating camera shake…','Сглаживает траекторию камеры для GIF и обработанного MP4; при движении автоматически обрезаются края.':'Smooths camera movement for GIF and processed MP4; edges are cropped automatically as needed.',
+'Убрать дымку':'Dehaze','Чёткость (локальный контраст)':'Clarity (local contrast)','Сочность (бережно к коже)':'Vibrance (skin-safe)','Анализирую кадры…':'Analyzing frames…','Смягчить стык цикла':'Soften loop seam','Включить короткое смешивание':'Enable short crossfade','Переход, кадров':'Transition, frames','Добавляет плавное смешивание последних кадров с первым в GIF и MP4. При быстром движении могут появиться полупрозрачные двойные контуры.':'Blends the final frames into the first in GIF and MP4. Fast motion may create translucent double images.','Стабилизация до поиска':'Stabilize before loop search','Влияет на поиск, автоанализ и экспорт GIF/MP4. После поиска можно поставить 0, чтобы собрать GIF без стабилизации.':'Affects loop search, auto-analysis and GIF/MP4 export. Set to 0 after searching to export the GIF without stabilization.','Тот же регулятор, что у поиска: включи или отключи стабилизацию перед экспортом GIF/MP4.':'Same control as above: adjust stabilization for GIF/MP4 export.','Стабилизация видео':'Video stabilization','Выключена':'Off','Оцениваю дрожание камеры…':'Estimating camera shake…','Сглаживает траекторию камеры для GIF и обработанного MP4; при движении автоматически обрезаются края.':'Smooths camera movement for GIF and processed MP4; edges are cropped automatically as needed.',
 'Как работает авто-анализ: для каждого кадра оценивается белёсая пелена и яркость. Чистые кадры почти не меняются, а у «молочных» пелена снимается. Параметры плавно сглаживаются по времени, поэтому мерцания нет. Сочность усиливает только бледные цвета и почти не трогает кожу. Если картинка стала слишком жёсткой, уменьши «Убрать дымку» и «Чёткость».':'How auto analysis works: each frame is checked for a milky haze and for brightness. Clean frames stay almost untouched, while hazy ones get the veil removed. Parameters are smoothed over time, so there is no flicker. Vibrance boosts only pale colors and barely touches skin. If the picture looks too harsh, lower “Dehaze” and “Clarity”.',
 'Стык':'Seam','Незаметность стыка':'Seam quality','Чем меньше разница, тем плавнее цикл':'Smaller difference means a smoother loop','Лучшие циклы':'Best loops','Нажми, чтобы выбрать':'Click to select','Длина':'Length','Чем чернее картинка и меньше число, тем незаметнее шов.':'Darker image and smaller number = less visible seam.','Свернуть':'Show less',
 'Поиск цикла для GIF':'GIF loop finder',
