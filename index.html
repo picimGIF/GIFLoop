@@ -124,11 +124,14 @@ select:not(.presets){appearance:none;-webkit-appearance:none;padding-right:30px;
 .gif-control{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
 .gif-control select{width:100%;min-width:0}
 .gif-budget input[type=number]{width:130px}
+.gif-stabilizer{margin-top:12px;padding-top:10px;border-top:1px solid var(--ln);display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:10px;align-items:center}
+.gif-stabilizer .f{gap:5px}.gif-stabilizer input[type=range]{width:100%;accent-color:var(--ac)}
+.gif-stabilizer .cap{margin:0}.search-stabilizer{flex:1 1 100%;order:6;margin-top:2px;padding-top:8px}.search-stabilizer .f{min-width:180px}.loop-soft-control .cap{grid-column:1/-1}.loop-soft-control .f .row{align-items:center;gap:8px}.loop-soft-control input[type=checkbox]{accent-color:var(--ac)}
 .gif-panel .lock{display:flex;align-items:center;gap:4px;padding:0;color:var(--mu);font-size:11px;white-space:nowrap}
 .gif-panel .lock input{margin:0;accent-color:var(--ac)}
 .gif-actions{gap:8px}
 .gif-actions #exp{min-height:38px}
-@media(max-width:700px){.gif-setup{grid-template-columns:1fr}.gif-param-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gif-size-fields{grid-column:1/-1}}
+@media(max-width:700px){.gif-setup{grid-template-columns:1fr}.gif-param-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gif-size-fields{grid-column:1/-1}.gif-stabilizer{grid-template-columns:1fr;gap:4px}}
 @media(max-width:390px){.gif-param-grid{grid-template-columns:1fr}.gif-size-fields{grid-column:1}.gif-control{justify-content:flex-start}}
 </style>
 </head>
@@ -150,6 +153,7 @@ select:not(.presets){appearance:none;-webkit-appearance:none;padding-right:30px;
 <label class="f">Кадров в секунду<div class="num-preset"><input id="fps" type="number" min="1" max="60" step="1" value="10" inputmode="numeric" aria-label="Кадров в секунду, от 1 до 60"><select class="presets" data-target="fps" aria-label="Стандартные значения FPS"><option value=""></option><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></div></label>
 <label class="f">Мин. цикл, с<input type="number" id="minL" min="0.2" step="0.1" value="1"></label>
 <label class="f">Макс. цикл, с<input type="number" id="maxL" min="0.5" step="0.5" value="8"></label>
+<div class="gif-stabilizer search-stabilizer"><label class="f"><span><b>Стабилизация до поиска</b> <span id="stbv">Выключена</span></span><input id="stb" type="range" min="0" max="100" step="5" value="0"></label><div class="cap">Влияет на поиск, автоанализ и экспорт GIF/MP4. После поиска можно поставить 0, чтобы собрать GIF без стабилизации.</div></div>
 <button class="pri" id="go">Найти циклы</button>
 </div>
 <progress id="pg" value="0" max="1" hidden></progress>
@@ -217,12 +221,14 @@ select:not(.presets){appearance:none;-webkit-appearance:none;padding-right:30px;
 <div class="gif-setup" id="gif-controls">
 <section class="gif-panel">
 <h3>Параметры GIF</h3>
+<div class="gif-stabilizer"><label class="f"><span><b>Стабилизация видео</b> <span id="stbv2">Выключена</span></span><input id="stb2" type="range" min="0" max="100" step="5" value="0"></label><div class="cap">Тот же регулятор, что у поиска: включи или отключи стабилизацию перед экспортом GIF/MP4.</div></div>
 <div class="gif-param-grid">
 <div class="gif-size-fields"><label class="f">Ширина, px<div class="num-preset"><input id="xw" type="number" min="1" step="1" value="480" inputmode="numeric"><select class="presets" data-target="xw" aria-label="Стандартная ширина"><option value=""></option><option>160</option><option>240</option><option>320</option><option>480</option><option>640</option><option>800</option><option>1024</option><option>1280</option><option>1920</option><option>2560</option><option>3840</option></select></div></label><label class="f">Высота, px<div class="num-preset"><input id="xh" type="number" min="1" step="1" value="270" inputmode="numeric"><select class="presets" data-target="xh" aria-label="Стандартная высота"><option value=""></option><option>120</option><option>180</option><option>240</option><option>360</option><option>480</option><option>600</option><option>720</option><option>1080</option><option>1440</option><option>2160</option></select></div></label><label class="lock" id="lockSizeWrap" hidden><input id="lockSize" type="checkbox">Не менять размер</label></div>
 <div class="gif-control"><label class="f">Кадров в секунду<div class="num-preset"><input id="xf" type="number" min="1" max="60" step="1" value="15" inputmode="numeric"><select class="presets" data-target="xf" aria-label="Стандартные значения FPS"><option value=""></option><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option><option>100</option></select></div></label><label class="lock" id="lockFpsWrap" hidden><input id="lockFps" type="checkbox">Не менять</label></div>
 <div class="gif-control"><label class="f">Цветов<div class="num-preset"><input id="xc" type="number" min="2" max="256" step="1" value="256" inputmode="numeric"><select class="presets" data-target="xc" aria-label="Стандартные значения палитры"><option value=""></option><option>16</option><option>32</option><option>64</option><option>128</option><option>192</option><option>256</option></select></div></label><label class="lock" id="lockColorsWrap" hidden><input id="lockColors" type="checkbox">Не менять</label></div>
 <div class="gif-control"><label class="f">Дизеринг<select id="xd"><option value="fs">Флойд–Стейнберг</option><option value="auto" selected>Авто</option><option value="bayer">Упорядоченный</option><option value="none">Нет</option></select></label></div>
 </div>
+
 </section>
 <section class="gif-panel gif-budget">
 <h3>Ограничение размера</h3>
@@ -231,6 +237,7 @@ select:not(.presets){appearance:none;-webkit-appearance:none;padding-right:30px;
 <div class="cap">0 — без ограничения</div>
 </section>
 </div>
+<div class="gif-stabilizer loop-soft-control"><label class="f"><span><b>Смягчить стык цикла</b></span><span class="row" style="margin:0"><input id="softLoop" type="checkbox"><label for="softLoop" class="cap">Включить короткое смешивание</label></span></label><label class="f">Переход, кадров <input id="softFrames" type="number" min="2" max="8" step="1" value="4"></label><div class="cap">Добавляет плавное смешивание последних кадров с первым в GIF и MP4. При быстром движении могут появиться полупрозрачные двойные контуры.</div></div>
 <div class="row gif-actions" style="margin-top:10px"><button class="pri" id="exp">Собрать GIF</button><button id="dlb" hidden>Скачать GIF</button></div>
 <progress id="xp" value="0" max="1" hidden></progress>
 <div class="st" id="xs"></div>
@@ -325,7 +332,7 @@ $('#file').onchange=e=>load(e.target.files[0]);
 drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
 function load(f){
   if(!f)return;if(url)URL.revokeObjectURL(url);
-  url=URL.createObjectURL(f);fname=f.name;D=null;cache=null;curFile=f;
+  url=URL.createObjectURL(f);fname=f.name;D=null;cache=null;stabTrack=null;curFile=f;
   v.src=url;v2.src=url;
   v.onloadedmetadata=async()=>{
     dur=v.duration;document.querySelector('.grid').classList.toggle('portrait',v.videoWidth/v.videoHeight<1.25);$('#from').value=0;$('#to').value=Math.min(dur,40).toFixed(1);
@@ -338,10 +345,10 @@ function load(f){
 }
 
 /* анализ */
-let cache=null,fnBase='';
+let cache=null,fnBase='',stabTrack=null;
 $('#go').onclick=async()=>{
   const btn=$('#go'),pg=$('#pg'),st=$('#st');
-  const fps=Math.max(1,Math.min(60,Math.round(+$('#fps').value||10))),from=Math.max(0,+$('#from').value),to=Math.min(+$('#to').value,dur);
+  const fps=Math.max(1,Math.min(60,Math.round(+$('#fps').value||10))),from=Math.max(0,+$('#from').value),to=Math.min(+$('#to').value,dur),stabStrength=+$('#stb').value;
   $('#fps').value=fps;
   const dt2=1/fps,n2=Math.min(1200,Math.floor((to-from)/dt2));
   if(n2<10){st.textContent='Слишком короткий диапазон анализа.';return;}
@@ -351,8 +358,9 @@ $('#go').onclick=async()=>{
   // range, only seek frames and calculate comparisons that are not cached.
   if(!cache||cache.fname!==fname||Math.abs(cache.dt-dt2)>1e-9)
     cache={fname,dt:dt2,frames:new Map(),pairs:new Map()};
+  if(stabStrength>0||cache.stabLevel!==stabStrength)cache.pairs=new Map();cache.stabLevel=stabStrength;
   const keyOf=t=>Math.round(t*1e6),times=Array.from({length:n},(_,k)=>t0+k*dt);
-  const fr=new Array(n),missing=[];
+  let fr=new Array(n);const missing=[];
   for(let k=0;k<n;k++){
     const key=keyOf(times[k]),old=cache.frames.get(key);
     if(old)fr[k]=old;else missing.push(k);
@@ -361,6 +369,13 @@ $('#go').onclick=async()=>{
     const k=missing[q];await seek(v2,ft(times[k]));fr[k]=small(v2);
     cache.frames.set(keyOf(times[k]),fr[k]);pg.value=(q+1)/Math.max(1,missing.length)*.45;
     st.textContent=missing.length?'Читаю новые кадры: '+(q+1)+' из '+missing.length:'Использую уже прочитанные кадры…';
+  }
+  stabTrack=null;
+  if(stabStrength>0){
+    st.textContent='Стабилизирую кадры перед анализом…';await yld();
+    const camera=estimateStabilization(fr,v2.videoWidth,v2.videoHeight,fps,stabStrength);
+    stabTrack={fname,strength:stabStrength,from,to,t0,dt,n,offsets:camera.offsets,zoom:camera.zoom};
+    fr=fr.map((frame,i)=>warpGrayFrame(frame,camera.offsets[i],camera.zoom,v2.videoWidth,v2.videoHeight));
   }
   D=new Float32Array(n*n);
   let todo=0;
@@ -465,10 +480,10 @@ async function refreshPair(){
     await ready(v2);
     const c=$('#cd'),g=c.getContext('2d'),vw=v2.videoWidth||16,vh=v2.videoHeight||9;
     c.width=480;c.height=Math.round(480*vh/vw);
-    await seek(v2,ft(s));g.globalCompositeOperation='source-over';g.drawImage(v2,0,0,c.width,c.height);
-    const ia=g.getImageData(0,0,c.width,c.height),a=small(v2);
-    await seek(v2,ft(e));g.drawImage(v2,0,0,c.width,c.height);
-    const ib=g.getImageData(0,0,c.width,c.height),b=small(v2),out=g.createImageData(c.width,c.height);
+    await seek(v2,ft(s));drawVideoFrame(g,v2,c.width,c.height,s);
+    const ia=g.getImageData(0,0,c.width,c.height),a=smallCanvas(c);
+    await seek(v2,ft(e));drawVideoFrame(g,v2,c.width,c.height,e);
+    const ib=g.getImageData(0,0,c.width,c.height),b=smallCanvas(c),out=g.createImageData(c.width,c.height);
     // Gamma-lift the absolute difference for visibility: tiny mismatches are
     // otherwise rendered almost black by a raw difference blend.
     for(let p=0;p<out.data.length;p+=4){
@@ -698,6 +713,63 @@ function grab(vid,w,h){
   gc.width=w;gc.height=h;gx.imageSmoothingQuality='high';gx.drawImage(src,0,0,w,h);
   return gx.getImageData(0,0,w,h).data;
 }
+function estimateStabilization(thumbs,w,h,fps,strength){
+  if(strength<=0||thumbs.length<2)return null;
+  const tw=W,th=H,n=thumbs.length,pathX=new Float32Array(n),pathY=new Float32Array(n),median=a=>a.sort((x,y)=>x-y)[a.length>>1];
+  for(let i=1;i<n;i++){
+    const xs=[],ys=[],prev=thumbs[i-1],cur=thumbs[i];
+    for(let gy=0;gy<3;gy++)for(let gx0=0;gx0<3;gx0++){
+      const x0=3+gx0*15,y0=3+gy*15,bw=12,bh=12;let mean=0,sq=0,nn=0;
+      for(let y=y0;y<y0+bh;y+=2)for(let x=x0;x<x0+bw;x+=2){const v=prev[y*tw+x];mean+=v;sq+=v*v;nn++;}
+      const variance=sq/nn-(mean/nn)**2;if(variance<30)continue;
+      let best=Infinity,bdx=0,bdy=0;
+      for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+        let sum=0,count=0;
+        for(let y=y0;y<y0+bh;y+=2)for(let x=x0;x<x0+bw;x+=2){const xx=x+dx,yy=y+dy;if(xx<0||xx>=tw||yy<0||yy>=th)continue;sum+=Math.abs(prev[y*tw+x]-cur[yy*tw+xx]);count++;}
+        const cost=sum/(count||1);if(cost<best){best=cost;bdx=dx;bdy=dy;}
+      }
+      if(best<72){xs.push(bdx);ys.push(bdy);}
+    }
+    const dx=xs.length>=3?median(xs):0,dy=ys.length>=3?median(ys):0;
+    pathX[i]=pathX[i-1]+dx;pathY[i]=pathY[i-1]+dy;
+  }
+  const radius=Math.max(1,Math.round(fps*(.12+1.05*strength/100))),gain=strength/100,cx=new Float32Array(n),cy=new Float32Array(n);let mx=0,my=0;
+  for(let i=0;i<n;i++){let ax=0,ay=0,c=0;for(let j=Math.max(0,i-radius);j<=Math.min(n-1,i+radius);j++){ax+=pathX[j];ay+=pathY[j];c++;}
+    cx[i]=(ax/c-pathX[i])*gain*w/tw;cy[i]=(ay/c-pathY[i])*gain*h/th;mx=Math.max(mx,Math.abs(cx[i]));my=Math.max(my,Math.abs(cy[i]));}
+  let zoom=Math.max(1,w/Math.max(1,w-2*mx),h/Math.max(1,h-2*my));zoom=Math.min(1.35,zoom);
+  const capX=w*(1-1/zoom)/2,capY=h*(1-1/zoom)/2,offsets=Array.from({length:n},(_,i)=>({x:Math.max(-capX,Math.min(capX,cx[i])),y:Math.max(-capY,Math.min(capY,cy[i]))}));
+  return{offsets,zoom};
+}
+const stabSrc=document.createElement('canvas'),stabDst=document.createElement('canvas');
+function warpFrame(data,w,h,offset,zoom){
+  if(!offset||(!offset.x&&!offset.y&&zoom<=1.0001))return data;
+  stabSrc.width=w;stabSrc.height=h;stabDst.width=w;stabDst.height=h;
+  const a=stabSrc.getContext('2d'),b=stabDst.getContext('2d');a.putImageData(new ImageData(data,w,h),0,0);b.imageSmoothingQuality='high';b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,w,h);
+  b.translate(w/2+offset.x,h/2+offset.y);b.scale(zoom,zoom);b.translate(-w/2,-h/2);b.drawImage(stabSrc,0,0);
+  return b.getImageData(0,0,w,h).data;
+}
+function appendLoopTransition(frames,k){
+  if(!frames.length||k<1)return frames;const first=frames[0],last=frames[frames.length-1];
+  for(let step=1;step<=k;step++){const a=step/k,out=new Uint8ClampedArray(first.length);for(let p=0;p<out.length;p++)out[p]=Math.round(last[p]*(1-a)+first[p]*a);frames.push(out);}
+  return frames;
+}
+function warpGrayFrame(data,offset,zoom,w,h){
+  if(!offset||(!offset.x&&!offset.y&&zoom<=1.0001))return data;const out=new Uint8Array(W*H),dx=offset.x*W/w,dy=offset.y*H/h;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=Math.round((x-W/2-dx)/zoom+W/2),sy=Math.round((y-H/2-dy)/zoom+H/2);out[y*W+x]=data[Math.max(0,Math.min(H-1,sy))*W+Math.max(0,Math.min(W-1,sx))];}
+  return out;
+}
+function stabAt(t){
+  if(!stabTrack)return null;const p=Math.max(0,Math.min(stabTrack.offsets.length-1,(t-stabTrack.t0)/stabTrack.dt)),a=Math.floor(p),b=Math.min(stabTrack.offsets.length-1,a+1),f=p-a,x=stabTrack.offsets[a],y=stabTrack.offsets[b];
+  return{x:{x:x.x+(y.x-x.x)*f,y:x.y+(y.y-x.y)*f},zoom:stabTrack.zoom};
+}
+function canReuseStab(s,e,strength){return !!(stabTrack&&stabTrack.fname===fname&&Math.abs(stabTrack.strength-strength)<1e-6&&s>=stabTrack.from-1e-6&&e<=stabTrack.to+1e-6);}
+function cameraForTimes(s,e,count){return Array.from({length:count},(_,i)=>{const q=stabAt(s+i*(e-s)/count);return q&&q.x;});}
+function drawVideoFrame(ctx,vid,w,h,t){
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';const q=stabAt(t);
+  if(q){const x=q.x.x*w/(vid.videoWidth||w),y=q.x.y*h/(vid.videoHeight||h);ctx.translate(w/2+x,h/2+y);ctx.scale(q.zoom,q.zoom);ctx.translate(-w/2,-h/2);}
+  ctx.drawImage(vid,0,0,w,h);ctx.setTransform(1,0,0,1,0,0);
+}
+function smallCanvas(c){sx.drawImage(c,0,0,W,H);const d=sx.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(let i=0,j=0;j<a.length;i+=4,j++)a[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;return a;}
 const getP=()=>{const P={al:$('#al').checked};for(const t of TOOLS)P[t[0]]=tv(t[0]);return P;};
 function addLum(lh,d){for(let p=0;p<d.length;p+=16)lh[(d[p]*77+d[p+1]*150+d[p+2]*29)>>8]++;}
 function addHist(hist,d){for(let p=0;p<d.length;p+=4)hist[(d[p]>>3)<<10|(d[p+1]>>3)<<5|(d[p+2]>>3)]++;}
@@ -931,6 +1003,9 @@ $('#xh').onblur=()=>{syncGifSize('h');schedulePreview();};
 $('#xf').onchange=()=>{const m=+$('#xf').max||60;$('#xf').value=Math.max(1,Math.min(m,Math.round(+$('#xf').value||15)));schedulePreview();};
 for(const id of['xc','xd','al'])$('#'+id).onchange=schedulePreview;
 $('#pvt').oninput=schedulePreview;
+function syncStabilizer(source){const value=source.value;$('#stb').value=$('#stb2').value=value;const label=value?value+'%':'Выключена';$('#stbv').textContent=$('#stbv2').textContent=label;}
+$('#stb').oninput=()=>syncStabilizer($('#stb'));
+$('#stb2').oninput=()=>syncStabilizer($('#stb2'));
 function setP(o,al){for(const t of TOOLS)setT(t[0],o[t[0]]);$('#al').checked=al;schedulePreview();}
 $('#pauto').onclick=()=>{setP(Object.fromEntries(TOOLS.map(t=>[t[0],t[4]])),true);$('#xd').value='bayer';$('#xc').value='255';schedulePreview();};
 $('#preset0').onclick=()=>setP({haze:0,clar:0,sharp:0,dn:0,vib:0,con:0,bri:0,sat:0,gam:100,tol:0},false);
@@ -956,7 +1031,7 @@ $('#vexp').onclick=async()=>{
   const b=$('#vexp'),st=$('#vs'),pg=$('#vp');
   if(!window.VideoEncoder||!window.VideoFrame){st.textContent='Браузер не поддерживает кодирование видео (WebCodecs). Открой страницу в Chrome, Edge или Safari.';return;}
   while(pbusy)await yld();
-  const s=sel.s,e=sel.e,fps=+$('#vf').value||Math.min(60,Math.max(10,Math.round(1/fd))),cnt=Math.max(2,Math.round((e-s)*fps)),P=getP(),bpp=+$('#vq').value;
+  const s=sel.s,e=sel.e,fps=+$('#vf').value||Math.min(60,Math.max(10,Math.round(1/fd))),cnt=Math.max(2,Math.round((e-s)*fps)),P=getP(),bpp=+$('#vq').value,stabStrength=+$('#stb').value;
   await ready(v2);v.pause();
   const vw=v2.videoWidth,vh=v2.videoHeight,w=Math.max(2,Math.min(+$('#vw').value||1920,vw,1920)&~1),h=Math.max(2,Math.round(w*vh/vw)&~1);
   heavy=true;b.disabled=true;pg.hidden=false;$('#vdl').hidden=true;let enc=null;
@@ -968,21 +1043,43 @@ $('#vexp').onclick=async()=>{
     }
     if(!cfg)throw new Error('кодировщик H.264 недоступен в этом браузере');
     const an=[],ns=Math.min(cnt,40),lw=Math.min(w,200),lhh=Math.max(2,Math.round(lw*h/w));
-    for(let j=0;j<ns;j++){await seek(v2,ft(s+(e-s)*(j+.5)/ns));an.push(analyze(grab(v2,lw,lhh),lw,lhh,P));}
+    const reuseTrack=canReuseStab(s,e,stabStrength),anFrames=[],anThumbs=[];
+    for(let j=0;j<ns;j++){const t=s+(e-s)*(j+.5)/ns;await seek(v2,ft(t));anFrames.push(grab(v2,lw,lhh));if(stabStrength>0&&!reuseTrack)anThumbs.push(small(v2));}
+    let analysisCamera=null;
+    if(stabStrength>0){
+      if(reuseTrack)analysisCamera={offsets:Array.from({length:ns},(_,j)=>stabAt(s+(j+.5)*(e-s)/ns)?.x||{x:0,y:0}),zoom:stabTrack.zoom};
+      else analysisCamera=estimateStabilization(anThumbs,lw,lhh,fps,stabStrength);
+      for(let j=0;j<ns;j++)anFrames[j]=warpFrame(anFrames[j],lw,lhh,analysisCamera.offsets[j],analysisCamera.zoom);
+    }
+    for(const frame of anFrames)an.push(analyze(frame,lw,lhh,P));
     const trk=smoothA(an,1),chunks=[];let desc=null,err=null,lastTs=-1,bad=false;
     enc=new VideoEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);if(c.timestamp<=lastTs)bad=true;lastTs=c.timestamp;chunks.push({data:d,key:c.type==='key'});
       const x=m&&m.decoderConfig&&m.decoderConfig.description;if(x)desc=ArrayBuffer.isView(x)?new Uint8Array(x.buffer,x.byteOffset,x.byteLength):new Uint8Array(x);},error:q=>{err=q;}});
     enc.configure(cfg);
+    let camera=null;
+    if(stabStrength>0){
+      if(canReuseStab(s,e,stabStrength))camera={offsets:Array.from({length:cnt},(_,i)=>stabAt(s+i*(e-s)/cnt)?.x||{x:0,y:0}),zoom:stabTrack.zoom};
+      else{const thumbs=[];for(let i=0;i<cnt;i++){await seek(v2,ft(s+i*(e-s)/cnt));thumbs.push(small(v2));pg.value=.05*(i+1)/cnt;st.textContent='Оцениваю дрожание камеры: '+(i+1)+' из '+cnt;if(i%8===0)await yld();}
+      camera=estimateStabilization(thumbs,w,h,fps,stabStrength);}
+    }
     const oc=document.createElement('canvas');oc.width=w;oc.height=h;const ox=oc.getContext('2d');
-    for(let i=0;i<cnt;i++){
+    const loopK=$('#softLoop').checked?Math.max(2,Math.min(8,Math.round(+$('#softFrames').value||4))):0,totalOut=cnt+loopK;let firstProcessed=null,lastProcessed=null;
+    for(let i=0;i<cnt;i++){ 
       if(err)throw err;
       await seek(v2,ft(s+i*(e-s)/cnt));
-      const d=enhance(grab(v2,w,h),w,h,P,trackAt(trk,i,cnt));
+      let raw=grab(v2,w,h);if(camera)raw=warpFrame(raw,w,h,camera.offsets[i],camera.zoom);
+      const d=enhance(raw,w,h,P,trackAt(trk,i,cnt));if(i===0)firstProcessed=new Uint8ClampedArray(d);if(i===cnt-1)lastProcessed=new Uint8ClampedArray(d);
       ox.putImageData(new ImageData(d,w,h),0,0);
-      const f=new VideoFrame(oc,{timestamp:Math.round(i*1e6/fps)});
+      const f=new VideoFrame(oc,{timestamp:Math.round(i*cnt/totalOut*1e6/fps)});
       enc.encode(f,{keyFrame:i%(fps*2)===0});f.close();
       while(enc.encodeQueueSize>4)await yld();
       pg.value=(i+1)/cnt;st.textContent='Кодирую кадр '+(i+1)+' из '+cnt;
+    }
+    if(loopK&&firstProcessed&&lastProcessed){
+      for(let j=1;j<=loopK;j++){
+        const a=j/loopK,mix=new Uint8ClampedArray(firstProcessed.length);for(let p=0;p<mix.length;p++)mix[p]=Math.round(lastProcessed[p]*(1-a)+firstProcessed[p]*a);
+        ox.putImageData(new ImageData(mix,w,h),0,0);const f=new VideoFrame(oc,{timestamp:Math.round((cnt+j-1)*cnt/totalOut*1e6/fps)});enc.encode(f);f.close();while(enc.encodeQueueSize>4)await yld();
+      }
     }
     await enc.flush();if(err)throw err;
     if(!desc||!chunks.length)throw new Error('кодировщик не вернул данные');
@@ -1013,7 +1110,7 @@ $('#exp').onclick=async()=>{
   if(cnt*w*h*4>7e8){st.textContent='Слишком много кадров для памяти браузера: уменьши ширину или частоту кадров.';return;}
   heavy=true;b.disabled=true;pg.hidden=false;$('#dlb').hidden=true;
   try{
-    let fr=[];const endFrameIdx=Math.round(e/fd);
+    let fr=[];const endFrameIdx=Math.round(e/fd),stabStrength=+$('#stb').value,reuseTrack=canReuseStab(s,e,stabStrength),thumbs=stabStrength>0&&!reuseTrack?[]:null;
     for(let i=0;i<cnt;i++){
       const target=s+i*(e-s)/cnt;
       let sample=ft(target);
@@ -1022,8 +1119,13 @@ $('#exp').onclick=async()=>{
       // exclusive boundary and must never be emitted as an extra GIF frame.
       if(i===cnt-1&&Math.round(sample/fd)>=endFrameIdx)
         sample=Math.max(ft(s),((endFrameIdx-1)+.25)*fd);
-      await seek(v2,sample);const d=grab(v2,w,h);fr.push(d);
+      await seek(v2,sample);let d=grab(v2,w,h);if(reuseTrack){const q=stabAt(target);if(q)d=warpFrame(d,w,h,q.x,q.zoom);}fr.push(d);if(thumbs)thumbs.push(small(v2));
       pg.value=i/cnt*.3;st.textContent='Читаю кадр '+(i+1)+' из '+cnt;
+    }
+    if(thumbs&&cnt>1){
+      st.textContent='Оцениваю дрожание камеры…';await yld();
+      const camera=estimateStabilization(thumbs,w,h,fps,stabStrength);
+      for(let i=0;i<fr.length;i++){fr[i]=warpFrame(fr[i],w,h,camera.offsets[i],camera.zoom);pg.value=.3*i/fr.length;if(i%5===0)await yld();}
     }
     st.textContent='Анализирую кадры…';await yld();
     const An=smoothA(fr.map(f=>analyze(f,w,h,P)),Math.max(1,Math.round(fps*.5)));
@@ -1031,6 +1133,7 @@ $('#exp').onclick=async()=>{
       fr[i]=enhance(fr[i],w,h,P,An[i]);
       pg.value=.3+.2*i/cnt;st.textContent='Улучшаю кадр '+(i+1)+' из '+cnt;if(i%3===0)await yld();
     }
+    if($('#softLoop').checked){const k=Math.max(2,Math.min(8,Math.round(+$('#softFrames').value||4)));appendLoopTransition(fr,k);}
     if(dither==='auto'){mode=autoDither(fr);st.textContent='Авто-дизеринг: '+(mode==='fs'?'Флойд–Стейнберг':'упорядоченный');await yld();}
     const encodeGif=async(frames,ew,eh,colors,efps)=>{
       const frameCount=frames.length,hist2=new Uint32Array(32768);
@@ -1138,7 +1241,7 @@ $('#cp').onclick=async()=>{
 };
 /* i18n: English (default) / Русский */
 const EN={
-'Убрать дымку':'Dehaze','Чёткость (локальный контраст)':'Clarity (local contrast)','Сочность (бережно к коже)':'Vibrance (skin-safe)','Анализирую кадры…':'Analyzing frames…',
+'Убрать дымку':'Dehaze','Чёткость (локальный контраст)':'Clarity (local contrast)','Сочность (бережно к коже)':'Vibrance (skin-safe)','Анализирую кадры…':'Analyzing frames…','Смягчить стык цикла':'Soften loop seam','Включить короткое смешивание':'Enable short crossfade','Переход, кадров':'Transition, frames','Добавляет плавное смешивание последних кадров с первым в GIF и MP4. При быстром движении могут появиться полупрозрачные двойные контуры.':'Blends the final frames into the first in GIF and MP4. Fast motion may create translucent double images.','Стабилизация видео':'Video stabilization','Выключена':'Off','Оцениваю дрожание камеры…':'Estimating camera shake…','Сглаживает траекторию камеры для GIF и обработанного MP4; при движении автоматически обрезаются края.':'Smooths camera movement for GIF and processed MP4; edges are cropped automatically as needed.',
 'Как работает авто-анализ: для каждого кадра оценивается белёсая пелена и яркость. Чистые кадры почти не меняются, а у «молочных» пелена снимается. Параметры плавно сглаживаются по времени, поэтому мерцания нет. Сочность усиливает только бледные цвета и почти не трогает кожу. Если картинка стала слишком жёсткой, уменьши «Убрать дымку» и «Чёткость».':'How auto analysis works: each frame is checked for a milky haze and for brightness. Clean frames stay almost untouched, while hazy ones get the veil removed. Parameters are smoothed over time, so there is no flicker. Vibrance boosts only pale colors and barely touches skin. If the picture looks too harsh, lower “Dehaze” and “Clarity”.',
 'Стык':'Seam','Незаметность стыка':'Seam quality','Чем меньше разница, тем плавнее цикл':'Smaller difference means a smoother loop','Лучшие циклы':'Best loops','Нажми, чтобы выбрать':'Click to select','Длина':'Length','Чем чернее картинка и меньше число, тем незаметнее шов.':'Darker image and smaller number = less visible seam.','Свернуть':'Show less',
 'Поиск цикла для GIF':'GIF loop finder',
@@ -1183,6 +1286,8 @@ const EN={
 const ATTR={'Готовый GIF':'Finished GIF','График похожести':'Similarity graph'};
 const PAT=[
 [/^Показать ещё [(]([0-9]+)[)]$/,'Show more ($1)'],
+[/^Оцениваю дрожание камеры: ([0-9]+) из ([0-9]+)$/,'Estimating camera shake: $1 of $2'],
+
 [/^Размер выше лимита; пробую ([0-9]+) цветов…$/,'Over the size limit; trying $1 colors…'],
 [/^Подбираю параметры под лимит размера, попытка ([0-9]+)…$/,'Tuning settings to the size limit, attempt $1…'],
 [/^Пересчитываю размер кадра ([0-9]+) из ([0-9]+)$/,'Resizing frame $1 of $2'],
